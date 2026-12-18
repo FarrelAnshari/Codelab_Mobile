@@ -1,0 +1,88 @@
+// 1.1 IMPORT SECTION
+import * as Notifications from 'expo-notifications';
+import { Stack, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
+
+import { EditorialPalette } from '../constants/editorialTheme';
+
+// 1.2 CONFIGURE FOREGROUND BEHAVIOR (MANDATORY)
+if (Platform.OS !== 'web') {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+      shouldShowBanner: true,
+      shouldShowList: true,
+    }),
+  });
+}
+
+export default function RootLayout() {
+  const router = useRouter();
+  const notificationListener = useRef<Notifications.Subscription | null>(null);
+  const responseListener = useRef<Notifications.Subscription | null>(null);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+
+    if (Platform.OS === 'android') {
+      Notifications.setNotificationChannelAsync('default', {
+        name: 'Default Notifications',
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#FF8C42',
+      });
+    }
+
+    // 2.1 COLD START HANDLER (App opened from killed state by tapping notification)
+    Notifications.getLastNotificationResponseAsync().then((response) => {
+      if (response) {
+        const data = response.notification.request.content.data;
+        console.log('Cold start payload:', data);
+        if (data?.screen) {
+          router.push(data.screen as any);
+        }
+      }
+    });
+
+    // 2.2 FOREGROUND LISTENER (Alert arrived while user is active in app)
+    notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
+      console.log('Foreground notification:', notification.request.content);
+    });
+
+    // 2.3 CODELAB 3: RESPONSE LISTENER (User tapped banner in system tray)
+    responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
+      const data = response.notification.request.content.data;
+      console.log('Notification tapped with data payload:', data);
+
+      // Hint: Lakukan in-app deep linking ke data.screen
+      if (data?.screen) {
+        router.push(data.screen as any);
+      }
+    });
+
+    // 2.4 CLEANUP SUBSCRIPTIONS (Prevent memory leaks)
+    return () => {
+      notificationListener.current?.remove();
+      responseListener.current?.remove();
+    };
+  }, []);
+
+  return (
+    <>
+      <StatusBar style="dark" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: EditorialPalette.ivory },
+        }}
+      >
+        <Stack.Screen name="index" />
+        <Stack.Screen name="local" />
+        <Stack.Screen name="push" />
+      </Stack>
+    </>
+  );
+}

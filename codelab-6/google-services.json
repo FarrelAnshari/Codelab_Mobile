@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "507995103975",
+    "project_id": "modul6-notif-d2191",
+    "storage_bucket": "modul6-notif-d2191.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:507995103975:android:8f0a98c90981e52a59b842",
+        "android_client_info": {
+          "package_name": "com.farrel.modul6"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_cFIW-9S6SvLMs6PTVSlf2k2ciF-bCqI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
